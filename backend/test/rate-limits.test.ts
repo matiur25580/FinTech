@@ -20,16 +20,16 @@ test("login throttles repeated failed attempts but does not count successful sig
   app.post("/login", loginRateLimit, (req, res) => res.status(req.get("x-test-success") ? 200 : 401).json({ ok: true }));
   await withServer(app, async (url) => {
     for (let attempt = 0; attempt < 12; attempt += 1) {
-      const successful = await fetch(url + "/login", { headers: { "x-test-success": "1" } });
+      const successful = await fetch(url + "/login", { method: "POST", headers: { "x-test-success": "1" } });
       assert.equal(successful.status, 200);
     }
     for (let attempt = 0; attempt < 10; attempt += 1) {
-      const response = await fetch(url + "/login");
+      const response = await fetch(url + "/login", { method: "POST" });
       assert.equal(response.status, 401);
     }
     const blocked = await fetch(url + "/login");
     assert.equal(blocked.status, 429);
-    assert.ok(blocked.headers.get("ratelimit"));
+    assert.ok(blocked.headers.get("ratelimit-limit"));
   });
 });
 
