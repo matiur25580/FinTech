@@ -27,7 +27,7 @@ test("login throttles repeated failed attempts but does not count successful sig
       const response = await fetch(url + "/login", { method: "POST" });
       assert.equal(response.status, 401);
     }
-    const blocked = await fetch(url + "/login");
+    const blocked = await fetch(url + "/login", { method: "POST" });
     assert.equal(blocked.status, 429);
     assert.ok(blocked.headers.get("ratelimit-limit"));
   });
@@ -43,6 +43,6 @@ test("registration throttles account creation attempts", async () => {
     }
     const blocked = await fetch(url + "/register", { method: "POST" });
     assert.equal(blocked.status, 429);
-    assert.ok(blocked.headers.get("ratelimit"));
+    assert.ok(blocked.headers.get("ratelimit-limit"));
   });
 });
